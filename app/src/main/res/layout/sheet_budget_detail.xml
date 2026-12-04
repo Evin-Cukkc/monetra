@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView android:id="@+id/tvName" style="@style/TextTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp"/>
+    <TextView android:id="@+id/tvPeriod" style="@style/TextCaption" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center_vertical">
+        <FrameLayout android:layout_width="110dp" android:layout_height="110dp">
+            <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/progressCircle" android:layout_width="match_parent" android:layout_height="match_parent" android:max="100" app:indicatorSize="104dp" app:trackThickness="10dp" app:trackCornerRadius="5dp" app:trackColor="@color/surface_variant"/>
+            <TextView android:id="@+id/tvPercent" style="@style/TextHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:textSize="22sp"/>
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="20dp" android:orientation="vertical">
+            <TextView android:id="@+id/tvSpent" style="@style/TextBody" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/tvLimit" style="@style/TextBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+            <TextView android:id="@+id/tvRemaining" style="@style/TextBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView style="@style/TextHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="Transaksi pada anggaran ini"/>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTx" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="-20dp" android:nestedScrollingEnabled="false"/>
+    <TextView android:id="@+id/tvEmpty" style="@style/TextCaption" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:text="Belum ada transaksi di bulan ini." android:visibility="gone"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnEdit" style="@style/Widget.Monetra.Button" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:text="Ubah Batas"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDelete" style="@style/Widget.Monetra.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="Hapus" android:textColor="@color/expense"/>
+    </LinearLayout>
+</LinearLayout>
+</ScrollView>

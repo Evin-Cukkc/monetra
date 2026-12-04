@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <TextView style="@style/TextTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:paddingTop="20dp" android:text="Transaksi"/>
+    <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Monetra.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginTop="12dp" app:startIconDrawable="@drawable/ic_search" app:endIconMode="clear_text" android:hint="Cari transaksi...">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSearch" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" android:maxLines="1" android:imeOptions="actionSearch"/>
+    </com.google.android.material.textfield.TextInputLayout>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:paddingHorizontal="20dp" android:layout_marginTop="8dp">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupType" android:layout_width="wrap_content" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true" app:singleLine="true">
+            <com.google.android.material.chip.Chip android:id="@+id/chipAll" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Semua" android:checked="true"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipIncome" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pemasukan"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipExpense" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pengeluaran"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipBill" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tagihan"/>
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:layout_marginTop="4dp" android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnDate" style="@style/Widget.Monetra.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="Semua tanggal" android:textSize="12sp" android:textColor="@color/text_primary" app:icon="@drawable/ic_calendar" app:iconTint="@color/primary" app:iconSize="16dp" android:minHeight="0dp"/>
+        <ImageButton android:id="@+id/btnClearDate" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginEnd="8dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_close" android:tint="@color/text_secondary" android:visibility="gone" android:contentDescription="Hapus filter tanggal"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSort" style="@style/Widget.Monetra.Button.Outlined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Terbaru" android:textSize="12sp" android:textColor="@color/text_primary" android:minHeight="0dp"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTx" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="90dp"/>
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        <com.monetra.app.components.StateView android:id="@+id/stateTx" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"/>
+        <include android:id="@+id/skeleton" layout="@layout/layout_skeleton"/>
+        <com.google.android.material.floatingactionbutton.FloatingActionButton android:id="@+id/fabAdd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end" android:layout_margin="20dp" android:src="@drawable/ic_add" app:tint="@color/white" app:backgroundTint="@color/primary" android:contentDescription="Tambah transaksi"/>
+    </FrameLayout>
+</LinearLayout>
+</FrameLayout>

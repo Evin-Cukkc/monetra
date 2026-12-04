@@ -1,0 +1,135 @@
+rules_version = '2';
+
+// Monetra - Cloud Firestore Security Rules
+// Every document lives under users/{uid}; only the signed-in owner may read or write it.
+// Writes are also validated (field set, types, ranges) so a tampered client cannot store arbitrary data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function txt(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optTxt(v, max) { return v == null || (v is string && v.size() <= max); }
+    function money(v) { return (v is number) && v > 0 && v < 1000000000000; }
+    function stamped(d) { return d.updatedAt == request.time; }
+
+    // ---------- users/{uid} (profile + per-user settings) ----------
+    function validUser(d) {
+      return d.keys().hasOnly(['name','email','photoUrl','currency','theme','onboardingDone',
+                               'remindersEnabled','notifPermissionAsked','pinHash','createdAt','updatedAt'])
+        && d.keys().hasAll(['name','email','currency','createdAt','updatedAt'])
+        && txt(d.name, 1, 80)
+        && txt(d.email, 3, 254)
+        && d.currency in ['IDR','USD','EUR']
+        && (!('theme' in d) || d.theme in ['system','light','dark'])
+        && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 1500))
+        && (!('onboardingDone' in d) || d.onboardingDone is bool)
+        && (!('remindersEnabled' in d) || d.remindersEnabled is bool)
+        && (!('notifPermissionAsked' in d) || d.notifPermissionAsked is bool)
+        && (!('pinHash' in d) || (d.pinHash is string && d.pinHash.size() <= 300))
+        && d.createdAt is timestamp
+        && stamped(d);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && validUser(request.resource.data)
+                       && request.resource.data.email == request.auth.token.email;
+      allow update: if isOwner(uid) && validUser(request.resource.data)
+                       && request.resource.data.createdAt == resource.data.createdAt
+                       && request.resource.data.email == resource.data.email;
+      allow delete: if false;
+
+      // ---------- transactions ----------
+      function validTx(d) {
+        return d.keys().hasOnly(['name','amount','categoryId','type','dateMillis','note','paymentMethod','createdAt','updatedAt'])
+          && d.keys().hasAll(['name','amount','type','dateMillis','createdAt','updatedAt'])
+          && txt(d.name, 1, 60)
+          && money(d.amount)
+          && d.type in ['INCOME','EXPENSE','BILL']
+          && d.dateMillis is number
+          && optTxt(d.get('categoryId', null), 60)
+          && txt(d.get('note', ''), 0, 500)
+          && txt(d.get('paymentMethod', 'Tunai'), 1, 40)
+          && d.createdAt is timestamp
+          && stamped(d);
+      }
+      match /transactions/{id} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validTx(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      // ---------- budgets (document id = yyyyMM_<categoryId|all>) ----------
+      function validBudget(d) {
+        return d.keys().hasOnly(['categoryId','limitAmount','month','lastAlertKey','createdAt','updatedAt'])
+          && d.keys().hasAll(['limitAmount','month','createdAt','updatedAt'])
+          && money(d.limitAmount)
+          && d.month is number && d.month > 200000 && d.month < 300000
+          && optTxt(d.get('categoryId', null), 60)
+          && optTxt(d.get('lastAlertKey', null), 120)
+          && d.createdAt is timestamp
+          && stamped(d);
+      }
+      match /budgets/{id} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBudget(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      // ---------- bills ----------
+      function validBill(d) {
+        return d.keys().hasOnly(['name','amount','dueMillis','paid','paidMillis','category','reminderDays','lastReminderKey','createdAt','updatedAt'])
+          && d.keys().hasAll(['name','amount','dueMillis','paid','category','reminderDays','createdAt','updatedAt'])
+          && txt(d.name, 1, 60)
+          && money(d.amount)
+          && d.dueMillis is number
+          && d.paid is bool
+          && (d.get('paidMillis', null) == null || d.paidMillis is number)
+          && txt(d.category, 1, 40)
+          && d.reminderDays is number && d.reminderDays >= 0 && d.reminderDays <= 30
+          && optTxt(d.get('lastReminderKey', null), 120)
+          && d.createdAt is timestamp
+          && stamped(d);
+      }
+      match /bills/{id} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBill(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      // ---------- categories ----------
+      function validCategory(d) {
+        return d.keys().hasOnly(['name','icon','color','type'])
+          && d.keys().hasAll(['name','icon','color','type'])
+          && txt(d.name, 1, 40) && txt(d.icon, 1, 40) && txt(d.color, 4, 9)
+          && d.type in ['INCOME','EXPENSE'];
+      }
+      match /categories/{id} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validCategory(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      // ---------- notifications (after creation only isRead may change) ----------
+      function validNotification(d) {
+        return d.keys().hasOnly(['title','message','createdAt','isRead','kind'])
+          && d.keys().hasAll(['title','message','createdAt','isRead','kind'])
+          && txt(d.title, 1, 100) && txt(d.message, 1, 500)
+          && d.isRead is bool && d.kind in ['BUDGET','BILL','INFO']
+          && d.createdAt is timestamp;
+      }
+      match /notifications/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validNotification(request.resource.data);
+        allow update: if isOwner(uid)
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+                         && request.resource.data.isRead is bool;
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Everything else is closed.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

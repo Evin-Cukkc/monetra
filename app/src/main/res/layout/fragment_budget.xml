@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="24dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_margin="20dp" android:padding="20dp" android:background="@drawable/bg_gradient_primary" android:elevation="8dp">
+        <TextView android:id="@+id/tvMonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Anggaran Bulanan" android:textColor="@color/white" android:textSize="16sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <FrameLayout android:layout_width="130dp" android:layout_height="130dp">
+                <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/progressCircle" android:layout_width="match_parent" android:layout_height="match_parent" android:max="100" app:indicatorSize="124dp" app:trackThickness="12dp" app:trackCornerRadius="6dp" app:indicatorColor="@color/white" app:trackColor="#40FFFFFF"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center">
+                    <TextView android:id="@+id/tvPercent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="26sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Digunakan" android:textColor="#CCFFFFFF" android:textSize="11sp"/>
+                </LinearLayout>
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="20dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sisa Anggaran" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
+                <TextView android:id="@+id/tvRemaining" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/white" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/tvLimit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#CCFFFFFF" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <com.google.android.material.card.MaterialCardView android:id="@+id/cardWarning" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:visibility="gone" app:cardBackgroundColor="#FFF3DC" app:cardElevation="0dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="14dp">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_warning" android:tint="@color/warning" android:importantForAccessibility="no"/>
+            <TextView android:id="@+id/tvWarning" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:textColor="#7A5200" android:textSize="13sp"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:paddingHorizontal="20dp" android:gravity="center_vertical">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/chipGroupBudget" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" app:singleSelection="true" app:selectionRequired="true">
+            <com.google.android.material.chip.Chip android:id="@+id/chipCurrent" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Kategori Anggaran" android:checked="true"/>
+            <com.google.android.material.chip.Chip android:id="@+id/chipHistory" style="@style/Widget.Monetra.Chip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Riwayat"/>
+        </com.google.android.material.chip.ChipGroup>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddBudget" style="@style/Widget.Monetra.Button" android:layout_width="wrap_content" android:layout_height="40dp" android:minHeight="0dp" android:text="Atur" app:icon="@drawable/ic_add" app:iconSize="16dp"/>
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvBudgets" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:nestedScrollingEnabled="false"/>
+    <com.monetra.app.components.StateView android:id="@+id/stateBudget" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>
+<include android:id="@+id/skeleton" layout="@layout/layout_skeleton"/>
+</FrameLayout>

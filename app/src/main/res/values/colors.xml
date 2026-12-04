@@ -1,0 +1,15 @@
+<resources>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#6750F5</color>
+    <color name="secondary">#A78BFA</color>
+    <color name="primary_soft">#EDE9FE</color>
+    <color name="background">#F5F6FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EEF0F7</color>
+    <color name="divider">#E3E5EE</color>
+    <color name="text_primary">#171923</color>
+    <color name="text_secondary">#9297A5</color>
+    <color name="income">#22C58B</color>
+    <color name="expense">#FF647C</color>
+    <color name="warning">#FFB547</color>
+</resources>

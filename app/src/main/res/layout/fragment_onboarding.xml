@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp">
+    <androidx.viewpager2.widget.ViewPager2 android:id="@+id/pager" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <com.google.android.material.tabs.TabLayout android:id="@+id/tabDots" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@android:color/transparent" app:tabBackground="@drawable/dot_selector" app:tabGravity="center" app:tabIndicatorHeight="0dp" app:tabPaddingStart="6dp" app:tabPaddingEnd="6dp" app:tabRippleColor="@null"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnNext" style="@style/Widget.Monetra.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Selanjutnya"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnSkip" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Lewati" android:textAllCaps="false"/>
+</LinearLayout>

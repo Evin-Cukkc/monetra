@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="32dp">
+    <ImageView android:id="@+id/ivState" android:layout_width="96dp" android:layout_height="96dp" android:padding="26dp" android:background="@drawable/bg_icon_circle" android:backgroundTint="@color/primary_soft" android:tint="@color/primary" android:importantForAccessibility="no"/>
+    <TextView android:id="@+id/tvStateTitle" style="@style/TextHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"/>
+    <TextView android:id="@+id/tvStateMessage" style="@style/TextCaption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textSize="13sp"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnState" style="@style/Widget.Monetra.Button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Coba lagi" android:visibility="gone"/>
+</LinearLayout>

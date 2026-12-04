@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Monetra" parent="Base.Theme.Monetra">
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+{
+  "files.exclude": { "**/build": true, "**/.gradle": true },
+  "editor.formatOnSave": false,
+  "files.eol": "\n",
+  "kotlin.languageServer.enabled": true,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "xml.validation.enabled": true,
+  "[kotlin]": { "editor.tabSize": 4 },
+  "[xml]": { "editor.tabSize": 4 }
+}
