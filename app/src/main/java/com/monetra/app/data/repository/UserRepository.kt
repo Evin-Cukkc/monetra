@@ -1,5 +1,6 @@
 package com.monetra.app.data.repository
 
+import android.util.Log
 import com.monetra.app.data.entity.UserProfile
 import com.monetra.app.data.remote.*
 import com.google.firebase.firestore.DocumentReference
@@ -87,8 +88,20 @@ class UserRepository @Inject constructor(
         val uid = session.requireUid()
         val url = exec.online(timeoutMs = 60_000) {
             val ref = photoRef(uid)
-            ref.putBytes(jpegBytes, StorageMetadata.Builder().setContentType("image/jpeg").build()).await()
-            ref.downloadUrl.await().toString()
+            try {
+                ref.putBytes(jpegBytes, StorageMetadata.Builder().setContentType("image/jpeg").build()).await()
+                ref.downloadUrl.await().toString()
+            } catch (e: StorageException) {
+                // Raw details for Logcat (filter: MonetraStorage); the user only sees the readable message.
+                Log.e("MonetraStorage", "Upload gagal code=${e.errorCode} http=${e.httpResultCode} " +
+                    "bucket=${storage.reference.bucket} path=${ref.path}", e)
+                when (e.errorCode) {
+                    StorageException.ERROR_OBJECT_NOT_FOUND, StorageException.ERROR_BUCKET_NOT_FOUND, StorageException.ERROR_PROJECT_NOT_FOUND ->
+                        throw AppException("Firebase Storage belum siap: bucket tidak ditemukan. Aktifkan Storage di Firebase Console " +
+                            "dan pastikan google-services.json berasal dari proyek yang sama.", e)
+                    else -> throw e
+                }
+            }
         }
         update("photoUrl" to url)
         return url

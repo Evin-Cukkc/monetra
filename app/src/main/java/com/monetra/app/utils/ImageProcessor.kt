@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.max
@@ -20,18 +21,38 @@ import kotlin.math.max
 class ImageProcessor @Inject constructor(@ApplicationContext private val ctx: Context) {
 
     suspend fun toJpeg(uri: Uri, maxSide: Int = 768, quality: Int = 85): ByteArray = withContext(Dispatchers.Default) {
+        try {
+            process(uri, maxSide, quality)
+        } catch (e: AppException) {
+            throw e
+        } catch (e: SecurityException) {
+            throw AppException("Tidak ada izin untuk membaca foto ini. Coba pilih foto lain.", e)
+        } catch (e: IOException) {
+            throw AppException("Foto tidak dapat dibaca.", e)
+        } catch (e: OutOfMemoryError) {
+            throw AppException("Foto terlalu besar untuk diproses. Coba pilih foto lain.")
+        }
+    }
+
+    private fun process(uri: Uri, maxSide: Int, quality: Int): ByteArray {
         val resolver = ctx.contentResolver
+
+        // 1) Read only the dimensions. NOTE: with inJustDecodeBounds = true, decodeStream() ALWAYS returns null
+        //    by design - the size is delivered through the Options object - so its return value must not be
+        //    used to decide whether the image could be read.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: throw AppException("Foto tidak dapat dibaca.")
+        val opened = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); true } ?: false
+        if (!opened) throw AppException("Foto tidak dapat dibaca.")
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw AppException("File yang dipilih bukan gambar yang valid.")
 
+        // 2) Decode a downsampled bitmap.
         var sample = 1
         while (max(bounds.outWidth, bounds.outHeight) / sample > maxSide * 2) sample *= 2
         val decoded = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
         } ?: throw AppException("Foto tidak dapat dibaca.")
 
+        // 3) Read the EXIF orientation (best effort) and rotate / scale.
         val orientation = resolver.openInputStream(uri)?.use {
             runCatching { ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL) }.getOrNull()
         } ?: ExifInterface.ORIENTATION_NORMAL
@@ -45,7 +66,7 @@ class ImageProcessor @Inject constructor(@ApplicationContext private val ctx: Co
             if (scale < 1f) postScale(scale, scale)
         }
         val out = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-        ByteArrayOutputStream().use { bos ->
+        return ByteArrayOutputStream().use { bos ->
             out.compress(Bitmap.CompressFormat.JPEG, quality, bos)
             bos.toByteArray()
         }
