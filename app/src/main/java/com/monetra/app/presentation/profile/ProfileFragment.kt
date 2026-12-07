@@ -29,7 +29,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     @Inject lateinit var avatars: AvatarLoader
     private var avatarJob: Job? = null
 
-    /** System photo picker: no storage permission needed. The chosen image is processed in memory and uploaded to Firebase Storage. */
+    /** System photo picker: no storage permission needed. The chosen image is processed in memory and saved in the user's Firestore profile. */
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.uploadPhoto(uri)
     }
@@ -53,7 +53,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
         }
         b.rowAbout.onTap {
             MaterialAlertDialogBuilder(requireContext()).setTitle("Monetra v2.0.0")
-                .setMessage("Personal Finance Tracker\nKotlin • MVVM • Firebase (Auth, Firestore, Storage) • Hilt").setPositiveButton("Tutup", null).show()
+                .setMessage("Personal Finance Tracker\nKotlin • MVVM • Firebase (Auth, Firestore) • Hilt").setPositiveButton("Tutup", null).show()
         }
         b.rowLogout.onTap {
             MaterialAlertDialogBuilder(requireContext()).setTitle("Keluar dari akun?")

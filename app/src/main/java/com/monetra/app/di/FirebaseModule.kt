@@ -5,7 +5,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.MemoryCacheSettings
 import com.google.firebase.firestore.MemoryEagerGcSettings
-import com.google.firebase.storage.FirebaseStorage
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,7 +27,4 @@ object FirebaseModule {
             .setLocalCacheSettings(MemoryCacheSettings.newBuilder().setGcSettings(MemoryEagerGcSettings.newBuilder().build()).build())
             .build()
     }
-
-    @Provides @Singleton
-    fun storage(): FirebaseStorage = FirebaseStorage.getInstance()
 }

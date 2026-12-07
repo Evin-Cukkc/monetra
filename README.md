@@ -1,7 +1,7 @@
 # MONETRA – Premium Personal Finance Tracker (v2.0.0, Firebase)
 
 Aplikasi pencatat keuangan pribadi untuk Android (Kotlin, XML, MVVM, Hilt) dengan desain premium, Light & Dark mode, dan Rupiah sebagai format default.
-**Sejak v2.0 seluruh data tersimpan di Firebase** (Authentication, Cloud Firestore, Storage) – tidak ada database atau penyimpanan lokal.
+**Sejak v2.0 seluruh data tersimpan di Firebase** (Authentication, Cloud Firestore) – tidak ada database atau penyimpanan lokal, dan **tidak butuh paket berbayar** (cukup paket gratis Spark).
 
 ➡️ **Panduan database & setup Firebase: [`README_DATABASE.md`](README_DATABASE.md)** (wajib dibaca sebelum build).
 
@@ -14,7 +14,7 @@ Aplikasi pencatat keuangan pribadi untuk Android (Kotlin, XML, MVVM, Hilt) denga
 > Build pertama kemungkinan menampilkan beberapa error kompilasi kecil – kirim log-nya untuk diperbaiki.
 
 ## Fitur
-Registrasi / login / logout / lupa password · foto profil (galeri → Firebase Storage) · dashboard, transaksi (tambah, edit, hapus, detail, filter, cari, urut),
+Registrasi / login / logout / lupa password · foto profil (galeri → disimpan di profil Firestore) · dashboard, transaksi (tambah, edit, hapus, detail, filter, cari, urut),
 anggaran + peringatan 80%, tagihan + pengingat, analitik 7H–1T, notifikasi, ekspor CSV/PDF, PIN lock, tema, format mata uang, onboarding, empty/loading/error state,
 banner offline, data demo opsional.
 
@@ -36,4 +36,4 @@ Release bertanda tangan: `./create-keystore.sh`, salin `keystore.properties.samp
 - `README_DATABASE.md` – setup Firebase, struktur Firestore, rules, perilaku offline, troubleshooting, checklist uji
 - `docs/MIGRATION_REPORT.md` – laporan migrasi Room → Firebase, keputusan desain, risiko yang belum terverifikasi
 - `docs/CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/AUDIT_REPORT.md` (audit v1.1, sebelum migrasi)
-- `firebase/` – `firestore.rules`, `storage.rules`, `firebase.json`
+- `firebase/` – `firestore.rules`, `firebase.json`

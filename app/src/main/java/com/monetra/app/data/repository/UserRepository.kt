@@ -1,14 +1,11 @@
 package com.monetra.app.data.repository
 
-import android.util.Log
+import android.util.Base64
 import com.monetra.app.data.entity.UserProfile
 import com.monetra.app.data.remote.*
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
-import com.google.firebase.storage.FirebaseStorage
-import com.google.firebase.storage.StorageException
-import com.google.firebase.storage.StorageMetadata
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -19,16 +16,14 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** users/{uid}: profile, per-user settings, profile photo (Firebase Storage users/{uid}/profile.jpg). */
+/** users/{uid}: profile, per-user settings and the profile photo (a small JPEG stored as a Base64 data URI in the `photoUrl` field). */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class UserRepository @Inject constructor(
     private val exec: RemoteExecutor,
-    private val session: SessionManager,
-    private val storage: FirebaseStorage
+    private val session: SessionManager
 ) {
     private fun userDoc(uid: String): DocumentReference = exec.db.collection("users").document(uid)
-    private fun photoRef(uid: String) = storage.reference.child("users/$uid/profile.jpg")
 
     /** Live profile. Emits null while signed out or before the profile document exists. */
     fun observeProfile(): Flow<UserProfile?> = session.uidFlow.flatMapLatest { uid ->
@@ -83,36 +78,22 @@ class UserRepository @Inject constructor(
     suspend fun updateName(name: String) = update("name" to name.trim())
     suspend fun setPinHash(hash: String?) = update("pinHash" to (hash ?: FieldValue.delete()))
 
-    /** Uploads [jpegBytes] to users/{uid}/profile.jpg and stores its download URL in Firestore. Returns the URL. */
+    /**
+     * Saves [jpegBytes] (already shrunk by ImageProcessor) in the profile document as a Base64 data URI, so no
+     * Firebase Storage / paid plan is needed. Returns the stored value.
+     */
     suspend fun uploadPhoto(jpegBytes: ByteArray): String {
-        val uid = session.requireUid()
-        val url = exec.online(timeoutMs = 60_000) {
-            val ref = photoRef(uid)
-            try {
-                ref.putBytes(jpegBytes, StorageMetadata.Builder().setContentType("image/jpeg").build()).await()
-                ref.downloadUrl.await().toString()
-            } catch (e: StorageException) {
-                // Raw details for Logcat (filter: MonetraStorage); the user only sees the readable message.
-                Log.e("MonetraStorage", "Upload gagal code=${e.errorCode} http=${e.httpResultCode} " +
-                    "bucket=${storage.reference.bucket} path=${ref.path}", e)
-                when (e.errorCode) {
-                    StorageException.ERROR_OBJECT_NOT_FOUND, StorageException.ERROR_BUCKET_NOT_FOUND, StorageException.ERROR_PROJECT_NOT_FOUND ->
-                        throw AppException("Firebase Storage belum siap: bucket tidak ditemukan. Aktifkan Storage di Firebase Console " +
-                            "dan pastikan google-services.json berasal dari proyek yang sama.", e)
-                    else -> throw e
-                }
-            }
-        }
-        update("photoUrl" to url)
-        return url
+        if (jpegBytes.size > MAX_PHOTO_BYTES) throw AppException("Foto terlalu besar. Coba pilih foto lain.")
+        val dataUri = PHOTO_PREFIX + Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+        update("photoUrl" to dataUri)
+        return dataUri
     }
 
-    suspend fun deletePhoto() {
-        val uid = session.requireUid()
-        exec.online {
-            try { photoRef(uid).delete().await() }
-            catch (e: StorageException) { if (e.errorCode != StorageException.ERROR_OBJECT_NOT_FOUND) throw e }
-        }
-        update("photoUrl" to "")
+    suspend fun deletePhoto() = update("photoUrl" to "")
+
+    companion object {
+        const val PHOTO_PREFIX = "data:image/jpeg;base64,"
+        /** Keeps the profile document far below Firestore's 1 MiB limit (Base64 adds ~33%). */
+        const val MAX_PHOTO_BYTES = 90_000
     }
 }

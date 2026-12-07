@@ -3,7 +3,7 @@ package com.monetra.app.utils
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
-import com.google.firebase.storage.FirebaseStorage
+import android.util.Base64
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
@@ -11,25 +11,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Loads the profile photo from Firebase Storage straight into memory. There is deliberately no disk cache
+ * Decodes the profile photo (a Base64 data URI kept in the user document) straight into memory. There is deliberately no disk cache
  * (no Glide/Coil): the photo is never kept as a local file.
  */
 @Singleton
-class AvatarLoader @Inject constructor(private val storage: FirebaseStorage) {
+class AvatarLoader @Inject constructor() {
     private val cache = LruCache<String, Bitmap>(4)
 
     suspend fun load(url: String): Bitmap? {
-        if (url.isBlank()) return null
+        if (!url.startsWith("data:image")) return null   // empty, or an old Storage URL that no longer exists
         cache.get(url)?.let { return it }
         return withContext(Dispatchers.IO) {
             runCatching {
-                val bytes = storage.getReferenceFromUrl(url).getBytes(MAX_BYTES).await()
+                val bytes = Base64.decode(url.substringAfter("base64,"), Base64.DEFAULT)
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             }.getOrNull()?.also { cache.put(url, it) }
         }
@@ -47,5 +46,4 @@ class AvatarLoader @Inject constructor(private val storage: FirebaseStorage) {
         }
     }
 
-    private companion object { const val MAX_BYTES = 4L * 1024 * 1024 }
 }

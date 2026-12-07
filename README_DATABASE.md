@@ -7,8 +7,8 @@ DataStore, maupun file lokal yang dipakai untuk menyimpan data akun atau data ke
 |---|---|
 | **Firebase Authentication** | Registrasi, login, logout, reset password (email + password). Password dikelola Firebase, tidak pernah disimpan aplikasi. |
 | **Cloud Firestore** | Profil, pengaturan per akun, transaksi, anggaran, tagihan, kategori, notifikasi. |
-| **Firebase Storage** | Satu foto profil per pengguna: `users/{uid}/profile.jpg`. |
-| **Security Rules** | `firebase/firestore.rules` dan `firebase/storage.rules` – hanya pemilik akun yang bisa membaca/menulis datanya. |
+| **Foto profil** | Disimpan langsung di dokumen `users/{uid}` (field `photoUrl`, JPEG kecil dalam Base64). **Tanpa Firebase Storage**, jadi cukup paket gratis Spark. |
+| **Security Rules** | `firebase/firestore.rules` – hanya pemilik akun yang bisa membaca/menulis datanya. |
 
 > ## Status verifikasi – baca dulu
 > Kode ini ditulis di lingkungan **tanpa Android SDK, Gradle, internet, maupun Firebase Emulator**. Artinya:
@@ -31,23 +31,21 @@ DataStore, maupun file lokal yang dipakai untuk menyimpan data akun atau data ke
 4. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable** (opsi "Email link" tidak perlu).
 5. **Build → Firestore Database → Create database**:
    - Pilih lokasi yang dekat dengan pengguna (mis. `asia-southeast2` Jakarta). **Lokasi tidak bisa diubah setelah dibuat.**
-   - Mode: **Production mode** (rules akan kamu deploy di langkah 7).
-6. **Build → Storage → Get started** → pilih lokasi.
-   Catatan: kebijakan Firebase untuk bucket Storage baru dapat mensyaratkan paket **Blaze** (bayar sesuai pemakaian, tetap ada kuota gratis). Periksa halaman Storage di Console; tanpa Storage, seluruh fitur kecuali foto profil tetap berfungsi.
-7. **Deploy Security Rules** (pilih salah satu):
+   - Mode: **Production mode** (rules akan kamu deploy di langkah 6).
+6. **Deploy Security Rules** (pilih salah satu):
    - **Firebase CLI**
      ```bash
      npm install -g firebase-tools
      firebase login
      cd firebase
      firebase use --add            # pilih proyekmu
-     firebase deploy --only firestore:rules,storage
+     firebase deploy --only firestore:rules
      ```
-   - **Console (manual):** Firestore → *Rules* → tempel isi `firebase/firestore.rules` → *Publish*. Storage → *Rules* → tempel `firebase/storage.rules` → *Publish*.
+   - **Console (manual):** Firestore → *Rules* → tempel isi `firebase/firestore.rules` → *Publish*.
 8. Build aplikasi: `./gradlew assembleDebug` → `dist/Monetra.apk`.
 
 Yang **harus kamu berikan/lakukan** (tidak bisa dilakukan dari kode): membuat proyek Firebase, `google-services.json`, mengaktifkan Email/Password,
-membuat Firestore & Storage, men-deploy rules. **Jangan** pernah memasukkan service-account key / Admin SDK ke aplikasi.
+membuat Firestore, men-deploy rules. **Jangan** pernah memasukkan service-account key / Admin SDK ke aplikasi.
 
 ---
 
@@ -69,7 +67,7 @@ users/{uid}
 |---|---|---|
 | `name` | string (1–80) | Nama lengkap |
 | `email` | string | Sama dengan email Firebase Auth (huruf kecil); tidak bisa diubah via rules |
-| `photoUrl` | string | Download URL foto di Storage; `""` jika tidak ada |
+| `photoUrl` | string | Foto profil sebagai data URI `data:image/jpeg;base64,...` (maks ~90 KB sebelum Base64); `""` jika tidak ada |
 | `currency` | `IDR` \| `USD` \| `EUR` | **Format tampilan saja**, nominal tidak dikonversi |
 | `theme` | `system` \| `light` \| `dark` | *(tambahan)* tema aplikasi |
 | `onboardingDone` | bool | *(tambahan)* sudah melihat onboarding |
@@ -137,9 +135,6 @@ Tidak ada indeks komposit yang dibutuhkan (hanya query satu-field). `firebase/fi
 - Notifikasi: setelah dibuat hanya field `isRead` yang boleh berubah.
 - Profil tidak bisa dihapus dari klien.
 
-`firebase/storage.rules`
-- Hanya `users/{uid}/profile.jpg`, hanya pemilik; **ukuran < 2 MB** dan **contentType `image/jpeg`** (aplikasi selalu mengecilkan dan mengonversi foto ke JPEG sebelum upload). Semua path lain ditutup.
-
 Batasan Rules: tidak ada pembatasan *jumlah* dokumen per pengguna dan tidak ada App Check. Untuk produksi, pertimbangkan mengaktifkan **App Check** dan anggaran/alert biaya di Google Cloud.
 
 ---
@@ -149,7 +144,7 @@ Batasan Rules: tidak ada pembatasan *jumlah* dokumen per pengguna dan tidak ada 
 2. Foto diperkecil (sisi terpanjang 768 px), diputar sesuai EXIF, dikompres ke JPEG **di memori** – tidak ada file sementara.
 3. Diunggah ke `users/{uid}/profile.jpg` (menimpa foto lama), lalu **download URL** disimpan di `users/{uid}.photoUrl`.
 4. Tampilan: foto diunduh langsung ke memori (`AvatarLoader`, cache memori kecil) – **tanpa cache disk** (tidak memakai Glide/Coil).
-5. Hapus foto: objek Storage dihapus lalu `photoUrl` dikosongkan. Indikator loading tampil saat upload/hapus; kegagalan menampilkan pesan.
+5. Hapus foto: `photoUrl` dikosongkan. Indikator loading tampil saat simpan/hapus; kegagalan menampilkan pesan.
 
 Foto selalu dikaitkan dengan **UID**, bukan nama/email.
 
@@ -204,7 +199,7 @@ akan memakai kuota lebih banyak; untuk skala besar pertimbangkan paginasi/agrega
 | "Akses ditolak oleh Firebase" (`PERMISSION_DENIED`) | Rules belum di-deploy / terpublikasi versi lama; atau Firestore belum dibuat. Deploy ulang rules |
 | Login: "Login email/password belum diaktifkan" | Aktifkan provider Email/Password (langkah 1.4) |
 | Registrasi ok tetapi profil gagal | Rules Firestore belum di-deploy. Akun Auth otomatis dibatalkan; ulangi setelah rules aktif |
-| Foto gagal diunggah: "Akses ke penyimpanan foto ditolak" | Storage belum dibuat / rules belum di-deploy / file > 2 MB (aplikasi sudah mengecilkan) |
+| Foto gagal disimpan | Cek koneksi; pastikan `firebase/firestore.rules` terbaru sudah di-publish (batas `photoUrl` dinaikkan untuk foto Base64) |
 | "Koneksi internet diperlukan" padahal online | Jaringan belum tervalidasi (captive portal). Cek koneksi; coba lagi |
 | Notifikasi tidak muncul | Izin notifikasi (Android 13+) belum diberikan; aktifkan di Pengaturan sistem. Pengingat latar belakang dijalankan sistem (Doze) kira-kira harian |
 | Build: *google-services.json is missing* | Tidak terjadi (plugin hanya aktif bila file ada); bila muncul, periksa nama/lokasi file |
@@ -224,7 +219,7 @@ Tidak ada test integrasi Firebase (butuh Firebase Emulator – belum disiapkan).
 - [ ] `updatedAt` bukan server time → ditolak.
 - [ ] A mengubah `createdAt`/`email` profil → ditolak. A menghapus profil → ditolak.
 - [ ] Notifikasi: ubah `title` → ditolak; ubah `isRead` → diterima.
-- [ ] Storage: A upload `users/A/profile.jpg` (jpeg < 2 MB) → ok; PNG, > 2 MB, atau path `users/B/...` → ditolak.
+- [ ] Foto: A mengganti foto profil → tampil di Profil dan Beranda; hapus foto → kembali ke inisial; B tidak bisa membaca dokumen A.
 
 **Di dua perangkat:**
 - [ ] Daftar akun di perangkat 1, tambah transaksi → login akun yang sama di perangkat 2 → data & foto sama.

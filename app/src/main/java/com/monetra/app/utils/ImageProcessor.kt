@@ -20,9 +20,9 @@ import kotlin.math.max
 @Singleton
 class ImageProcessor @Inject constructor(@ApplicationContext private val ctx: Context) {
 
-    suspend fun toJpeg(uri: Uri, maxSide: Int = 768, quality: Int = 85): ByteArray = withContext(Dispatchers.Default) {
+    suspend fun toJpeg(uri: Uri, maxSide: Int = 384, quality: Int = 80, maxBytes: Int = 90_000): ByteArray = withContext(Dispatchers.Default) {
         try {
-            process(uri, maxSide, quality)
+            process(uri, maxSide, quality, maxBytes)
         } catch (e: AppException) {
             throw e
         } catch (e: SecurityException) {
@@ -34,7 +34,7 @@ class ImageProcessor @Inject constructor(@ApplicationContext private val ctx: Co
         }
     }
 
-    private fun process(uri: Uri, maxSide: Int, quality: Int): ByteArray {
+    private fun process(uri: Uri, maxSide: Int, quality: Int, maxBytes: Int): ByteArray {
         val resolver = ctx.contentResolver
 
         // 1) Read only the dimensions. NOTE: with inJustDecodeBounds = true, decodeStream() ALWAYS returns null
@@ -66,9 +66,12 @@ class ImageProcessor @Inject constructor(@ApplicationContext private val ctx: Co
             if (scale < 1f) postScale(scale, scale)
         }
         val out = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-        return ByteArrayOutputStream().use { bos ->
-            out.compress(Bitmap.CompressFormat.JPEG, quality, bos)
-            bos.toByteArray()
+        // 4) Compress; lower the quality step by step until the result fits [maxBytes] (the photo lives in Firestore).
+        var q = quality
+        while (true) {
+            val bytes = ByteArrayOutputStream().use { bos -> out.compress(Bitmap.CompressFormat.JPEG, q, bos); bos.toByteArray() }
+            if (bytes.size <= maxBytes || q <= 40) return bytes
+            q -= 10
         }
     }
 }

@@ -2,6 +2,7 @@ rules_version = '2';
 
 // Monetra - Cloud Firestore Security Rules
 // Every document lives under users/{uid}; only the signed-in owner may read or write it.
+// photoUrl holds the profile photo as a small Base64 data URI (no Firebase Storage / paid plan needed).
 // Writes are also validated (field set, types, ranges) so a tampered client cannot store arbitrary data.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -22,7 +23,7 @@ service cloud.firestore {
         && txt(d.email, 3, 254)
         && d.currency in ['IDR','USD','EUR']
         && (!('theme' in d) || d.theme in ['system','light','dark'])
-        && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 1500))
+        && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 150000))
         && (!('onboardingDone' in d) || d.onboardingDone is bool)
         && (!('remindersEnabled' in d) || d.remindersEnabled is bool)
         && (!('notifPermissionAsked' in d) || d.notifPermissionAsked is bool)

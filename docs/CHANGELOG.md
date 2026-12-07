@@ -25,11 +25,11 @@ kontras ikon navigation bar; label tombol aksi cepat tidak terpotong di layar ke
 **Build:** unit test (saldo, anggaran, analitik, PIN, format Rupiah), signing release opsional, output `dist/Monetra.apk` & `dist/Monetra-release.apk`.
 
 ## 2.0.0 – Migrasi total ke Firebase
-- Room/SQLite/SharedPreferences/DataStore dihapus; data di Cloud Firestore (`users/{uid}/...`), foto profil di Firebase Storage, akun di Firebase Authentication.
+- Room/SQLite/SharedPreferences/DataStore dihapus; data di Cloud Firestore (`users/{uid}/...`), foto profil di profil Firestore (Base64, tanpa Firebase Storage), akun di Firebase Authentication.
 - Baru: registrasi, login, logout, lupa password, foto profil (tambah/ganti/hapus), banner offline, layar "Firebase belum dikonfigurasi".
 - Offline persistence dimatikan (cache memori saja); penulisan memakai transaksi Firestore sehingga tidak ada antrean sinkronisasi lokal.
 - Pengaturan (tema, mata uang, pengingat, PIN hash, onboarding) kini per akun di Firestore; penanda notifikasi terkirim ada di dokumen tagihan/anggaran.
 - Anggaran memakai ID dokumen deterministik (tanpa duplikat); pembayaran tagihan atomik (tanpa transaksi ganda).
-- Security Rules Firestore & Storage + validasi field; `firebase/` siap di-deploy.
+- Security Rules Firestore + validasi field; `firebase/` siap di-deploy.
 - Penghapusan otomatis `monetra.db` dan `monetra_prefs` sisa v1.x saat pertama dibuka (data lokal lama tidak dimigrasikan).
 - ID dokumen menggantikan ID numerik; unit test diperbarui + validator auth, model data, PIN guard.

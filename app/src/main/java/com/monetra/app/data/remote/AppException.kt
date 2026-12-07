@@ -8,7 +8,6 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.firestore.FirebaseFirestoreException
-import com.google.firebase.storage.StorageException
 
 const val NO_CONNECTION_MESSAGE = "Koneksi internet diperlukan. Periksa koneksi Anda lalu coba lagi."
 
@@ -47,14 +46,6 @@ fun Throwable.toUserMessage(): String = when (this) {
         FirebaseFirestoreException.Code.ABORTED -> "Terjadi konflik data. Silakan coba lagi."
         FirebaseFirestoreException.Code.INVALID_ARGUMENT -> "Data tidak valid."
         else -> "Gagal mengakses database (${code.name})."
-    }
-    is StorageException -> when (errorCode) {
-        StorageException.ERROR_NOT_AUTHORIZED, StorageException.ERROR_NOT_AUTHENTICATED ->
-            "Akses ke penyimpanan foto ditolak. Pastikan Storage Rules sudah di-deploy."
-        StorageException.ERROR_RETRY_LIMIT_EXCEEDED -> NO_CONNECTION_MESSAGE
-        StorageException.ERROR_QUOTA_EXCEEDED -> "Kuota penyimpanan Firebase habis."
-        StorageException.ERROR_OBJECT_NOT_FOUND -> "Foto tidak ditemukan."
-        else -> "Gagal memproses foto. Silakan coba lagi."
     }
     else -> GENERIC
 }
